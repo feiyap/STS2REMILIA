@@ -29,13 +29,13 @@ public class RemiliaRare7() : RemiliaCard(0,
         await Cmd.Wait(0.25f);
     }
     
-    protected override (PileType, CardPilePosition) GetResultPileTypeAndPositionForCardPlay()
+    protected override CardLocation GetResultLocationForCardPlay()
     {
-        var (pileType, position) = base.GetResultPileTypeAndPositionForCardPlay();
-        if (pileType != PileType.Discard)
-            return (pileType, position);
+        CardLocation resultLocation = base.GetResultLocationForCardPlay();
+        if (resultLocation.pileType != PileType.Discard)
+            return resultLocation;
 
-        return (PileType.Hand, CardPilePosition.Bottom);
+        return new CardLocation(resultLocation.player, PileType.Hand, CardPilePosition.Bottom);
     }
 
     protected override void OnUpgrade()

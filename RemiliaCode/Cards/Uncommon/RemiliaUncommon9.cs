@@ -33,7 +33,7 @@ public class RemiliaUncommon9() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await CreatureCmd.LoseBlock(play.Target, play.Target.Block);
+        await CreatureCmd.LoseBlock(choiceContext, play.Target, play.Target.Block, base.Owner.Creature);
         if (play.Target.HasPower<ArtifactPower>())
         {
             await PowerCmd.Remove<ArtifactPower>(play.Target);

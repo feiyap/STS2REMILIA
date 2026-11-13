@@ -4,7 +4,7 @@
         <ImplicitUsings>true</ImplicitUsings>
         <Nullable>enable</Nullable> <!--Makes code analysis regarding null values stricter.-->
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <DefaultItemExcludes>packages/**</DefaultItemExcludes>
+        <DefaultItemExcludes>$(DefaultItemExcludes);packages/**;.godot/**</DefaultItemExcludes>
         <AppOutputBase>$(MSBuildProjectDirectory)\</AppOutputBase>
         <PathMap>$(AppOutputBase)=.\</PathMap>
     </PropertyGroup>
@@ -77,11 +77,15 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.8.1" PrivateAssets="all" />
         <AdditionalFiles Include="Remilia/localization/**/*.json" />
         <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.8.1" />
         <PackageReference Include="PostHog" Version="2.7.1" />
-        <PackageReference Include="STS2.RitsuLib" Version="0.4.31" PrivateAssets="All" />
+        <!-- Use the same RitsuLib build that the game loads at runtime. This keeps Rider
+             restore independent of NuGet availability and prevents framework version drift. -->
+        <Reference Include="STS2-RitsuLib">
+            <HintPath>$(RitsuLibDeployDir)STS2-RitsuLib.dll</HintPath>
+            <Private>false</Private>
+        </Reference>
     </ItemGroup>
 
     <ItemGroup>
@@ -94,6 +98,8 @@
         <EmbeddedResource Remove="shaders/**" />
         <EmbeddedResource Remove="images/**" />
         <Compile Remove="RemiliaCode\Keywords\**" />
+        <Compile Remove=".godot\**\*.cs" />
+        <Compile Remove="build\**\*.cs" />
         <EmbeddedResource Remove="RemiliaCode\Keywords\**" />
     </ItemGroup>
 

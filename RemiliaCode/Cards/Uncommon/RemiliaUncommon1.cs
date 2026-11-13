@@ -36,15 +36,15 @@ public class RemiliaUncommon1() : RemiliaCard(0,
         await Cmd.Wait(0.25f);
     }
     
-    protected override (PileType, CardPilePosition) GetResultPileTypeAndPositionForCardPlay()
+    protected override CardLocation GetResultLocationForCardPlay()
     {
-        var (pileType, position) = base.GetResultPileTypeAndPositionForCardPlay();
-        if (pileType != PileType.Discard)
-            return (pileType, position);
+        CardLocation resultLocation = base.GetResultLocationForCardPlay();
+        if (resultLocation.pileType != PileType.Discard)
+            return resultLocation;
 
         return IsBloodPoolCount(DynamicVars["BloodCost"].IntValue)
-            ? (PileType.Hand, CardPilePosition.Bottom)
-            : (pileType, position);
+            ? new CardLocation(resultLocation.player, PileType.Hand, CardPilePosition.Bottom)
+            : resultLocation;
     }
 
     protected override void OnUpgrade()
