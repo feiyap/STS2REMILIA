@@ -1,4 +1,3 @@
-using BaseLib.Extensions;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -32,7 +31,7 @@ public class RemiliaRare22Power : RemiliaPower
             await CreatureCmd.TriggerAnim(base.Owner, "Cast", base.Owner.Player.Character.CastAnimDelay);
             VfxCmd.PlayOnCreatureCenter(base.Owner, "vfx/vfx_bloody_impact");
             DamageVar damageVar = (DamageVar)base.DynamicVars["SelfDamage"];
-            await CreatureCmd.Damage(choiceContext, base.Owner, damageVar.BaseValue, damageVar.Props, base.Owner, null);
+            await CreatureCmd.Damage(choiceContext, base.Owner, damageVar, base.Owner);
             
             await CardCmd.Exhaust(choiceContext, card);
         }
@@ -42,7 +41,7 @@ public class RemiliaRare22Power : RemiliaPower
     {
         if (card.Owner.Creature == base.Owner && card.Type == CardType.Curse)
         {
-            await PowerCmd.Apply<StrengthPower>(base.Owner, base.Amount, base.Owner, null);
+            await PowerCmd.Apply<StrengthPower>(choiceContext, base.Owner, base.Amount, base.Owner, null);
             await CardPileCmd.Draw(choiceContext, 1, base.Owner.Player);
         }
     }

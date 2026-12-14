@@ -17,7 +17,7 @@ public class RemiliaRare14() : RemiliaCard(3,
     
     public override CardMultiplayerConstraint MultiplayerConstraint => CardMultiplayerConstraint.MultiplayerOnly;
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<IntangiblePower>()];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<IntangiblePower>()];
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust, CardKeyword.Retain];
 
@@ -30,7 +30,7 @@ public class RemiliaRare14() : RemiliaCard(3,
             select c;
         foreach (Creature item in enumerable)
         {
-            await PowerCmd.Apply<IntangiblePower>(item, base.DynamicVars["IntangiblePower"].BaseValue, base.Owner.Creature, this);
+            await PowerCmd.Apply<IntangiblePower>(choiceContext, item, base.DynamicVars["IntangiblePower"].BaseValue, base.Owner.Creature, this);
         }
     }
 

@@ -14,7 +14,7 @@ public class RemiliaRare16() : RemiliaCard(3,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RemiliaRare16Power>(1), new EnergyVar(1)];
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.ForEnergy(this)];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.ForEnergy(this)];
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Ethereal];
 
@@ -23,7 +23,7 @@ public class RemiliaRare16() : RemiliaCard(3,
         CardPlay play)
     {
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
-        await PowerCmd.Apply<RemiliaRare16Power>(base.Owner.Creature, base.DynamicVars["RemiliaRare16Power"].BaseValue, base.Owner.Creature, this);
+        await PowerCmd.Apply<RemiliaRare16Power>(choiceContext, base.Owner.Creature, base.DynamicVars["RemiliaRare16Power"].BaseValue, base.Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

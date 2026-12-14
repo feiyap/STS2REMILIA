@@ -1,4 +1,3 @@
-using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -6,15 +5,16 @@ using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Models.Powers;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.ValueProps;
-using Remilia.RemiliaCode.Powers;
 using Remilia.RemiliaCode.Relics;
+using Remilia.RemiliaCode.Resources;
+using STS2RitsuLib.Interop.AutoRegistration;
 
 namespace Remilia.RemiliaCode.Relics;
 
+[RegisterTouchOfOrobasRefinement(typeof(RemiliaRelicRedBlood))]
 public class RemiliaRelicScarletBlood() : RemiliaRelic
 {
     public override bool ShowCounter => true;
@@ -37,12 +37,7 @@ public class RemiliaRelicScarletBlood() : RemiliaRelic
     
     public override int DisplayAmount => SavedBlood;
 
-    public override RelicModel GetUpgradeReplacement()
-    {
-        return ModelDb.Relic<RemiliaRelicRedBlood>();
-    }
-    
-    protected override IEnumerable<DynamicVar> CanonicalVars => 
+    protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DynamicVar("HpLossReduction", 100m), new DynamicVar("BloodPoolLift", 50m)];
     
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
@@ -51,16 +46,16 @@ public class RemiliaRelicScarletBlood() : RemiliaRelic
         if (target == base.Owner.Creature && result.UnblockedDamage > 0)
         {
             Flash();
-            await PowerCmd.Apply<BloodPool>(base.Owner.Creature, count, base.Owner.Creature, null);
+            await RemiliaBloodPool.Gain(base.Owner, count, this);
         }
     }
-    
-    public override async Task AfterSideTurnStart(CombatSide side, CombatState combatState)
+
+    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
         if (side == base.Owner.Creature.Side && combatState.RoundNumber <= 1)
         {
             Flash();
-            await PowerCmd.Apply<BloodPool>(base.Owner.Creature, SavedBlood, base.Owner.Creature, null);
+            await RemiliaBloodPool.Gain(base.Owner, SavedBlood, this);
             SavedBlood = 0;
         }
     }
@@ -70,7 +65,7 @@ public class RemiliaRelicScarletBlood() : RemiliaRelic
         if (!base.Owner.Creature.IsDead)
         {
             Flash();
-            int count = base.Owner.Creature.GetPower<BloodPool>()?.Amount ?? 0;
+            int count = RemiliaBloodPool.Get(base.Owner);
             SavedBlood = (int)((base.DynamicVars["BloodPoolLift"].BaseValue * count) / 100);
         }
 

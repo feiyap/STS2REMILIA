@@ -14,7 +14,7 @@ public class RemiliaRare23() : RemiliaCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RemiliaRare23Power>(1)];
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [HoverTipFactory.FromPower<ClawPrints>()];
 
     protected override async Task OnPlay(
@@ -22,7 +22,7 @@ public class RemiliaRare23() : RemiliaCard(1,
         CardPlay play)
     {
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
-        await PowerCmd.Apply<RemiliaRare23Power>(base.Owner.Creature, base.DynamicVars["RemiliaRare23Power"].BaseValue, base.Owner.Creature, this);
+        await PowerCmd.Apply<RemiliaRare23Power>(choiceContext, base.Owner.Creature, base.DynamicVars["RemiliaRare23Power"].BaseValue, base.Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

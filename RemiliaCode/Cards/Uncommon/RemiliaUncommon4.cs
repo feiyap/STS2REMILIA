@@ -1,4 +1,4 @@
-using BaseLib.Utils;
+using Remilia.RemiliaCode.Utils;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -25,7 +25,7 @@ public class RemiliaUncommon4() : RemiliaCard(4,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await CommonActions.CardAttack(this, play.Target).Execute(choiceContext);
+        await CommonActions.CardAttack(this, play.Target, play).Execute(choiceContext);
     }
 
     protected override void OnUpgrade()

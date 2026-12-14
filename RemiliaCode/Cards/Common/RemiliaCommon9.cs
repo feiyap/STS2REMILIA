@@ -18,18 +18,18 @@ public class RemiliaCommon9() : RemiliaCard(1,
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<ClawPrints>()];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<ClawPrints>()];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this).Targeting(play.Target)
+        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target)
             .Execute(choiceContext);
         int num = (play.Target.IsAlive ? play.Target.GetPowerAmount<ClawPrints>() : 0);
         if (num > 0)
         {
-            await PowerCmd.Apply<ClawPrints>(play.Target, num, base.Owner.Creature, this);
+            await PowerCmd.Apply<ClawPrints>(choiceContext, play.Target, num, base.Owner.Creature, this);
         }
     }
 

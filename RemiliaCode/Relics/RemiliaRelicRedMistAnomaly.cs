@@ -1,6 +1,6 @@
-using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.HoverTips;
@@ -18,14 +18,14 @@ public class RemiliaRelicRedMistAnomaly() : RemiliaRelic
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<BloodPlague>(3m)];
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<BloodPlague>()];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<BloodPlague>()];
 
-    public override async Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side, CombatState combatState)
+    public override async Task BeforeSideTurnStart(PlayerChoiceContext choiceContext, CombatSide side,IReadOnlyList<Creature> participants,  ICombatState combatState)
     {
         if (side == base.Owner.Creature.Side && combatState.RoundNumber <= 1)
         {
             Flash();
-            await PowerCmd.Apply<BloodPlague>(combatState.HittableEnemies, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, null);
+            await PowerCmd.Apply<BloodPlague>(choiceContext, combatState.HittableEnemies, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, null);
         }
     }
 }

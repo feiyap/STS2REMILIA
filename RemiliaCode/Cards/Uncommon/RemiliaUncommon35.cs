@@ -14,14 +14,14 @@ public class RemiliaUncommon35() : RemiliaCard(2,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RemiliaUncommon35Power>(1)];
 
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<ClawPrints>()];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<ClawPrints>()];
     
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
-        await PowerCmd.Apply<RemiliaUncommon35Power>(base.Owner.Creature, base.DynamicVars["RemiliaUncommon35Power"].BaseValue, base.Owner.Creature, this);
+        await PowerCmd.Apply<RemiliaUncommon35Power>(choiceContext, base.Owner.Creature, base.DynamicVars["RemiliaUncommon35Power"].BaseValue, base.Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

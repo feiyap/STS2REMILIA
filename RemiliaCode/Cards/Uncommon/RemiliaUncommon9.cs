@@ -23,7 +23,7 @@ public class RemiliaUncommon9() : RemiliaCard(1,
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [
         HoverTipFactory.FromPower<BloodPlague>(), 
         HoverTipFactory.FromPower<ArtifactPower>(),
         HoverTipFactory.FromCard<BloodCurse>()
@@ -33,17 +33,17 @@ public class RemiliaUncommon9() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await CreatureCmd.LoseBlock(play.Target, play.Target.Block);
+        await CreatureCmd.LoseBlock(choiceContext, play.Target, play.Target.Block, base.Owner.Creature);
         if (play.Target.HasPower<ArtifactPower>())
         {
             await PowerCmd.Remove<ArtifactPower>(play.Target);
         }
         
-        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this)
+        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)
             .Targeting(play.Target)
             .WithHitVfxNode((Creature t) => NScratchVfx.Create(t, goingRight: true))
             .Execute(choiceContext);
-        await PowerCmd.Apply<BloodPlague>(play.Target, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, this);
+        await PowerCmd.Apply<BloodPlague>(choiceContext, play.Target, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, this);
         
         await BloodCurse.CreateInHand(base.Owner, base.CombatState);
     }

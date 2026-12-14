@@ -14,7 +14,7 @@ public class RemiliaUncommon29() : RemiliaCard(1,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<RemiliaUncommon29Power>(2m)];
     
-    protected override IEnumerable<IHoverTip> ExtraHoverTips => [
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [
         HoverTipFactory.FromPower<BloodPlague>()
     ];
 
@@ -23,7 +23,7 @@ public class RemiliaUncommon29() : RemiliaCard(1,
         CardPlay play)
     {
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
-        await PowerCmd.Apply<RemiliaUncommon29Power>(base.Owner.Creature, base.DynamicVars["RemiliaUncommon29Power"].BaseValue, base.Owner.Creature, this);
+        await PowerCmd.Apply<RemiliaUncommon29Power>(choiceContext, base.Owner.Creature, base.DynamicVars["RemiliaUncommon29Power"].BaseValue, base.Owner.Creature, this);
     }
 
     protected override void OnUpgrade()
