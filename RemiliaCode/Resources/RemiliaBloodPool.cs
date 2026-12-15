@@ -1,5 +1,7 @@
 using System.Reflection;
 using Godot;
+using MegaCrit.Sts2.Core.Commands;
+using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -27,9 +29,10 @@ public static class RemiliaBloodPool
     private static readonly FieldInfo? EnergyCounterField =
         typeof(NCombatUi).GetField("_energyCounter", BindingFlags.Instance | BindingFlags.NonPublic);
 
-    public static SecondaryResourceDefinition Definition { get; private set; } = null!;
+    public static SecondaryResourceDefinition? Definition { get; private set; }
 
-    public static string Id => Definition.Id;
+    public static string Id => Definition?.Id
+        ?? throw new InvalidOperationException("血池尚未注册。");
 
     public static void Register()
     {
@@ -61,18 +64,84 @@ public static class RemiliaBloodPool
             CreateCombatUiOptions());
     }
 
-    public static int Get(Player player) => SecondaryResourceCmd.Get(player, Id);
+    public static int Get(Player? player)
+    {
+        if (player == null || Definition == null)
+            return 0;
 
-    public static bool Has(Player player, int amount) => Get(player) >= amount;
+        return SecondaryResourceCmd.Get(player, Definition.Id);
+    }
 
-    public static Task Gain(Player player, int amount, AbstractModel? source = null) =>
-        SecondaryResourceCmd.Gain(player, Id, amount, source);
+    public static bool Has(Player? player, int amount) => Get(player) >= amount;
 
-    public static Task Lose(Player player, int amount, AbstractModel? source = null) =>
-        SecondaryResourceCmd.Lose(player, Id, amount, source);
+    public static Task Gain(Player? player, int amount, AbstractModel? source = null)
+    {
+        if (player == null || Definition == null)
+            return Task.CompletedTask;
 
-    public static Task Spend(Player player, int amount, CardModel? card = null, AbstractModel? source = null) =>
-        SecondaryResourceCmd.Spend(player, Id, amount, card, source);
+        return SecondaryResourceCmd.Gain(player, Definition.Id, amount, source);
+    }
+
+    public static Task Lose(Player? player, int amount, AbstractModel? source = null)
+    {
+        if (player == null || Definition == null)
+            return Task.CompletedTask;
+
+        return SecondaryResourceCmd.Lose(player, Definition.Id, amount, source);
+    }
+
+    public static Task Spend(Player? player, int amount, CardModel? card = null, AbstractModel? source = null)
+    {
+        if (player == null || Definition == null)
+            return Task.FromResult(false);
+
+        return SecondaryResourceCmd.Spend(player, Definition.Id, amount, card, source);
+    }
+
+    /// <summary>
+    /// 统计一次攻击实际打出的伤害（含格挡与过量伤害）。结果列表可能含空项。
+    /// </summary>
+    public static int SumDealtDamage(AttackCommand? attackCommand)
+    {
+        if (attackCommand?.Results == null)
+            return 0;
+
+        var total = 0;
+        foreach (var hits in attackCommand.Results)
+        {
+            if (hits == null)
+                continue;
+
+            foreach (var hit in hits)
+            {
+                if (hit == null)
+                    continue;
+
+                total += hit.TotalDamage + hit.OverkillDamage;
+            }
+        }
+
+        return total;
+    }
+
+    /// <summary>
+    /// 按造成的伤害、当前血池和缺失生命取最小值，消耗血池并回复。
+    /// 血池未注册或持有者已没有战斗单位时直接跳过，避免打出流程空引用。
+    /// </summary>
+    public static async Task ConsumeAndHeal(Player? player, int dealt, AbstractModel? source)
+    {
+        var creature = player?.Creature;
+        if (player == null || creature == null || dealt <= 0 || Definition == null)
+            return;
+
+        var missingHp = Math.Max(0, creature.MaxHp - creature.CurrentHp);
+        var count = Math.Min(dealt, Math.Min(Get(player), missingHp));
+        if (count <= 0)
+            return;
+
+        await Lose(player, count, source);
+        await CreatureCmd.Heal(creature, count);
+    }
 
     private static NodeAttachmentOptions CreateCombatUiOptions() => new()
     {

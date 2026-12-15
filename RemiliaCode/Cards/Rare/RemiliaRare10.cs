@@ -20,11 +20,12 @@ public class RemiliaRare10() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        // 永恒牌（如进阶之灾）不能从牌组移除，变化其牌组原版会卡住。
         CardModel handCard = (await CardSelectCmd.FromHand(
             prefs: new CardSelectorPrefs(CardSelectorPrefs.TransformSelectionPrompt, 1),
             context: choiceContext,
             player: base.Owner,
-            filter: null,
+            filter: static card => !card.Keywords.Contains(CardKeyword.Eternal),
             source: this)).FirstOrDefault();
 
         if (handCard == null)
