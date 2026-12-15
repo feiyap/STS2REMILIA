@@ -1,5 +1,11 @@
-res://Remilia/images/charui/remilia_character.tscn::b0ec97ed0bc41fbd5c1283dfbda4bfff::1774149129::res://.godot/exported/133200997/export-e4c05d5ccd94fdc1d28130e34a6401a7-remilia_character.scn
-res://Remilia/images/charui/remilia_background.tscn::3bf0dd3f5d70a8763a8a49f8202077d7::1776516163::res://.godot/exported/133200997/export-6a29172d8c882244e114a3f71ba580d7-remilia_background.scn
-res://Remilia/images/charui/character_icon_char.tscn::854ed6d3541b5964f5a1c74d7d2654ad::1776523265::res://.godot/exported/133200997/export-9483ad13256db3546563c29ea64abdd1-character_icon_char.scn
-res://Remilia/images/charui/character_merchant.tscn::5338d55f513484d4fe5ea3df9cd67bb8::1776620673::res://.godot/exported/133200997/export-4ac5e6b54859ea5c7b64d4b750456643-character_merchant.scn
-res://Remilia/images/charui/remilia_rest_site.tscn::8f66365729be1f5306f7a837bceb18a5::1780216773::res://.godot/exported/133200997/export-39f040a8176c2b0517d56bfda82874aa-remilia_rest_site.scn
+res://Remilia/images/charui/remilia_character.tscn::f227227e5c9f6692262718713b463985::1797227497::res://.godot/exported/133200997/export-e4c05d5ccd94fdc1d28130e34a6401a7-remilia_character.scn
+res://Remilia/images/charui/remilia_background.tscn::43aede67af5dc68073ed604177294298::1797229561::res://.godot/exported/133200997/export-6a29172d8c882244e114a3f71ba580d7-remilia_background.scn
+res://Remilia/images/charui/character_icon_char.tscn::854ed6d3541b5964f5a1c74d7d2654ad::1776671885::res://.godot/exported/133200997/export-9483ad13256db3546563c29ea64abdd1-character_icon_char.scn
+res://Remilia/images/charui/character_merchant.tscn::02734260ef415bb56f4e87d311db3fdc::1797228525::res://.godot/exported/133200997/export-4ac5e6b54859ea5c7b64d4b750456643-character_merchant.scn
+res://Remilia/images/charui/remilia_rest_site.tscn::03f552fa51e4627294651c74a5f409c3::1797228141::res://.godot/exported/133200997/export-39f040a8176c2b0517d56bfda82874aa-remilia_rest_site.scn
+res://Remilia/images/charui/spine/remilia_battle.tres::f0a405048559effb4a5be9f49e590840::1797223355::res://.godot/exported/133200997/export-9e91aab73887809f610b03800e47df80-remilia_battle.res
+res://Remilia/images/charui/spine/remilia_standing.tres::0502a239bc4c2d9491f61cdb18fd5176::1797229537::res://.godot/exported/133200997/export-d8964eafeda729659b843833342b8637-remilia_standing.res
+res://Remilia/images/charui/character_merchant_static.tscn::9b8b5808e1c019b23802286cad1c073a::1797236611::res://.godot/exported/133200997/export-a87e307969e95d06e7db82aa40ca109f-character_merchant_static.scn
+res://Remilia/images/charui/remilia_background_static.tscn::2f48eec255adacdd08890b88ea79c041::1797236611::res://.godot/exported/133200997/export-877b80774c119a4a22e1e814ac9846d6-remilia_background_static.scn
+res://Remilia/images/charui/remilia_character_static.tscn::b7743ed3951aba0ffab1df7c970909b9::1797236612::res://.godot/exported/133200997/export-97d823c6e11d43a3eaf257a05b2144cb-remilia_character_static.scn
+res://Remilia/images/charui/remilia_rest_site_static.tscn::d74742078530f9de39b2750225142f58::1797236611::res://.godot/exported/133200997/export-0e123a14fd402d98b7c759847b1d1ec9-remilia_rest_site_static.scn

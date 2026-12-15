@@ -3,6 +3,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Modding;
 using Remilia.RemiliaCode.Cards;
 using Remilia.RemiliaCode.Resources;
+using Remilia.RemiliaCode.Settings;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop;
 using STS2RitsuLib.Patching.Core;
@@ -24,6 +25,7 @@ public partial class MainFile : Node
         Logger = RitsuLibFramework.CreateLogger(ModId);
         ModTypeDiscoveryHub.RegisterModAssembly(ModId, assembly);
         RitsuLibFramework.EnsureGodotScriptsRegistered(assembly, Logger);
+        RemiliaModSettingsStore.Register();
         RemiliaBloodPool.Register();
         RemiliaCard.RegisterLifecycleHooks();
 

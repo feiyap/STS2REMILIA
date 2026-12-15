@@ -1,11 +1,15 @@
 ﻿using Remilia.RemiliaCode.Extensions;
 using Godot;
+using MegaCrit.Sts2.Core.Animation;
+using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Models;
 using Remilia.RemiliaCode.Cards.Basic;
 using Remilia.RemiliaCode.Relics;
+using Remilia.RemiliaCode.Settings;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Characters;
+using STS2RitsuLib.Scaffolding.Visuals.StateMachine;
 
 namespace Remilia.RemiliaCode.Character;
 
@@ -36,32 +40,60 @@ public class Remilia : ModCharacterTemplate<RemiliaCardPool, RemiliaRelicPool, R
         "vfx/vfx_rock_shatter"
     ];
 
-#pragma warning disable CS0618
-    protected override IEnumerable<StartingDeckEntry> StartingDeckEntries =>
+    protected override IEnumerable<CardModel> LocalStartingDeck =>
     [
-        StartingDeckEntry.Of<StrikeRemilia>(4),
-        StartingDeckEntry.Of<DefendRemilia>(4),
-        StartingDeckEntry.Of<ScarletFigure>(),
-        StartingDeckEntry.Of<BloodSucking>()
+        ModelDb.Card<StrikeRemilia>(),
+        ModelDb.Card<StrikeRemilia>(),
+        ModelDb.Card<StrikeRemilia>(),
+        ModelDb.Card<StrikeRemilia>(),
+        ModelDb.Card<DefendRemilia>(),
+        ModelDb.Card<DefendRemilia>(),
+        ModelDb.Card<DefendRemilia>(),
+        ModelDb.Card<DefendRemilia>(),
+        ModelDb.Card<ScarletFigure>(),
+        ModelDb.Card<BloodSucking>()
     ];
 
-    protected override IEnumerable<Type> StartingRelicTypes =>
+    protected override IEnumerable<RelicModel> LocalStartingRelics =>
     [
-        typeof(RemiliaRelicScarletBlood)
+        ModelDb.Relic<RemiliaRelicScarletBlood>()
     ];
-#pragma warning restore CS0618
 
-    public override string? CustomVisualsPath => "remilia_character.tscn".CharacterUiPath();
-    public override string? CustomCharacterSelectBgPath => "remilia_background.tscn".CharacterUiPath();
+    public override string? CustomVisualsPath =>
+        (RemiliaModSettingsStore.UseStaticInGameArt ? "remilia_character_static.tscn" : "remilia_character.tscn").CharacterUiPath();
+    public override string? CustomCharacterSelectBgPath =>
+        (RemiliaModSettingsStore.UseStaticCharacterSelectArt ? "remilia_background_static.tscn" : "remilia_background.tscn").CharacterUiPath();
     public override string? CustomIconTexturePath => "character_icon_char_name.png".CharacterUiPath();
-    public override string? CustomCharacterSelectIconPath => "char_select_char_name.png".CharacterUiPath();
-    public override string? CustomCharacterSelectLockedIconPath => "char_select_char_name_locked.png".CharacterUiPath();
+    public override string? CustomCharacterSelectIconPath =>
+        (RemiliaModSettingsStore.UseStaticCharacterSelectArt ? "char_select_char_name_static.png" : "char_select_char_name.png").CharacterUiPath();
+    public override string? CustomCharacterSelectLockedIconPath =>
+        (RemiliaModSettingsStore.UseStaticCharacterSelectArt ? "char_select_char_name_locked_static.png" : "char_select_char_name_locked.png").CharacterUiPath();
     public override string? CustomMapMarkerPath => "map_marker_char_name.png".CharacterUiPath();
     public override string? CustomIconPath => "character_icon_char.tscn".CharacterUiPath();
-    public override string? CustomMerchantAnimPath => "character_merchant.tscn".CharacterUiPath();
-    public override string? CustomRestSiteAnimPath => "remilia_rest_site.tscn".CharacterUiPath();
+    public override string? CustomMerchantAnimPath =>
+        (RemiliaModSettingsStore.UseStaticInGameArt ? "character_merchant_static.tscn" : "character_merchant.tscn").CharacterUiPath();
+    public override string? CustomRestSiteAnimPath =>
+        (RemiliaModSettingsStore.UseStaticInGameArt ? "remilia_rest_site_static.tscn" : "remilia_rest_site.tscn").CharacterUiPath();
     public override string? CustomArmPointingTexturePath => "multiplayer_hand_remilia_point.png".CharacterUiPath();
     public override string? CustomArmRockTexturePath => "multiplayer_hand_remilia_rock.png".CharacterUiPath();
     public override string? CustomArmPaperTexturePath => "multiplayer_hand_remilia_paper.png".CharacterUiPath();
     public override string? CustomArmScissorsTexturePath => "multiplayer_hand_remilia_scissors.png".CharacterUiPath();
+
+    // 动态立绘模式绑定战斗 Spine 动画状态；静态立绘模式回退原版非 Spine 处理。
+    protected override CreatureAnimator? SetupCustomCreatureAnimator(MegaSprite controller)
+    {
+        if (RemiliaModSettingsStore.UseStaticInGameArt)
+        {
+            return null;
+        }
+
+        return ModAnimStateMachines.Standard(
+            controller,
+            idleName: "101_Neutral",
+            deadName: "104_Down",
+            hitName: "110_Damage",
+            attackName: "120_Attack",
+            castName: "201_Skill",
+            relaxedName: "305_Victory");
+    }
 }

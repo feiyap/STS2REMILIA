@@ -1,0 +1,16 @@
+[remap]
+
+importer="spine.atlas"
+type="SpineAtlasResource"
+uid="uid://dtwjoakvwd4qw"
+path="res://.godot/imported/remilia_battle.atlas-7e34d74d6e8988cf0ba98df7143edc7f.spatlas"
+
+[deps]
+
+source_file="res://Remilia/images/charui/spine/remilia_battle.atlas"
+dest_files=["res://.godot/imported/remilia_battle.atlas-7e34d74d6e8988cf0ba98df7143edc7f.spatlas"]
+
+[params]
+
+normal_map_prefix="n"
+specular_map_prefix="s"

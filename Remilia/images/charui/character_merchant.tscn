@@ -1,13 +1,12 @@
 [gd_scene load_steps=2 format=3 uid="uid://d05k5xufv8y3h"]
 
-[ext_resource type="Texture2D" uid="uid://bwpv400hj6swg" path="res://00004-2537062500.png" id="1_sp1qi"]
+[ext_resource type="SpineSkeletonDataResource" path="res://Remilia/images/charui/spine/remilia_battle.tres" id="1_remilia_spine"]
 
-[node name="CharacterMerchant" type="Node2D"]
-
-[node name="TextureRect" type="TextureRect" parent="."]
-offset_left = -242.0
-offset_top = -526.0
-offset_right = 224.0
-offset_bottom = 181.0
-texture = ExtResource("1_sp1qi")
-expand_mode = 4
+[node name="CharacterMerchant" type="SpineSprite"]
+skeleton_data_res = ExtResource("1_remilia_spine")
+preview_skin = "default"
+preview_animation = "relaxed_loop"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(0, -110)
+scale = Vector2(0.85, 0.85)

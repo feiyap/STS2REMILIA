@@ -1,0 +1,8 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3]
+
+[ext_resource type="SpineAtlasResource" uid="uid://dtwjoakvwd4qw" path="res://Remilia/images/charui/spine/remilia_battle.atlas" id="1_atlas"]
+[ext_resource type="SpineSkeletonFileResource" uid="uid://bu1deelyv1oy4" path="res://Remilia/images/charui/spine/remilia_battle.spine-json" id="2_skel"]
+
+[resource]
+skeleton_file_res = ExtResource("2_skel")
+atlas_res = ExtResource("1_atlas")

@@ -26,6 +26,8 @@
         <AutoSteamPath>$(registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)\steamapps</AutoSteamPath>
         <SteamLibraryPath Condition="Exists('$(AutoSteamPath)/common/Slay the Spire 2')">$(AutoSteamPath)</SteamLibraryPath>
 
+        <GodotPath Condition="'$(GodotPath)' == '' and Exists('H:\STS2MOD\Godot_v4.5.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe')">H:\STS2MOD\Godot_v4.5.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe</GodotPath>
+        <GodotPath Condition="'$(GodotPath)' == '' and Exists('F:\FeiyapSts\Godot_v4.5.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe')">F:\FeiyapSts\Godot_v4.5.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe</GodotPath>
         <GodotPath Condition="'$(GodotPath)' == ''">H:\STS2MOD\Godot_v4.5.1-stable_mono_win64\Godot_v4.5.1-stable_mono_win64.exe</GodotPath>
         <!-- If on Windows and Slay the Spire 2 is not installed in your default steam library, adjust the following.-->
         <SteamLibraryPath Condition="'$(SteamLibraryPath)' == ''">F:\SteamLibrary\steamapps\</SteamLibraryPath>
@@ -62,8 +64,14 @@
         <!-- Diasble architecture mismatch warning; mods are ideally built for all platforms (MSIL)
              while your local StS2 version will be for your specific platform. -->
         <NoWarn>$(NoWarn);MSB3270</NoWarn>
-        <RitsuLibDeployDir>$(ModsPath)STS2-RitsuLib/</RitsuLibDeployDir>
+        <RitsuLibDeployDir Condition="'$(RitsuLibDeployDir)' == ''">$(ModsPath)STS2-RitsuLib/</RitsuLibDeployDir>
+        <RitsuLibWorkshopDir Condition="'$(RitsuLibWorkshopDir)' == ''">$(SteamLibraryPath)/workshop/content/2868840/3747602295/</RitsuLibWorkshopDir>
+        <RitsuLibPropsPath Condition="'$(RitsuLibPropsPath)' == '' and Exists('$(RitsuLibDeployDir)RitsuLib.References.props')">$(RitsuLibDeployDir)RitsuLib.References.props</RitsuLibPropsPath>
+        <RitsuLibPropsPath Condition="'$(RitsuLibPropsPath)' == '' and Exists('$(RitsuLibWorkshopDir)RitsuLib.References.props')">$(RitsuLibWorkshopDir)RitsuLib.References.props</RitsuLibPropsPath>
+        <RitsuLibReferenceTarget Condition="'$(RitsuLibReferenceTarget)' == ''">0.114.0</RitsuLibReferenceTarget>
     </PropertyGroup>
+
+    <Import Project="$(RitsuLibPropsPath)" Condition="'$(RitsuLibPropsPath)' != '' and Exists('$(RitsuLibPropsPath)')" />
 
     <ItemGroup Condition="Exists('$(Sts2DataDir)')">
         <Reference Include="0Harmony">
@@ -80,9 +88,8 @@
         <AdditionalFiles Include="Remilia/localization/**/*.json" />
         <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.8.1" />
         <PackageReference Include="PostHog" Version="2.7.1" />
-        <!-- Use the same RitsuLib build that the game loads at runtime. This keeps Rider
-             restore independent of NuGet availability and prevents framework version drift. -->
-        <Reference Include="STS2-RitsuLib">
+        <!-- Fallback for legacy single-DLL RitsuLib installs when RitsuLib.References.props is absent. -->
+        <Reference Include="STS2-RitsuLib" Condition="'$(RitsuLibPropsPath)' == '' or !Exists('$(RitsuLibPropsPath)')">
             <HintPath>$(RitsuLibDeployDir)STS2-RitsuLib.dll</HintPath>
             <Private>false</Private>
         </Reference>

@@ -1,0 +1,14 @@
+[remap]
+
+importer="spine.json"
+type="SpineSkeletonFileResource"
+uid="uid://m7tvs0nbfhe3"
+path="res://.godot/imported/remilia_standing.spine-json-4501e7aa646ac23d0081a481e5984cd6.spjson"
+
+[deps]
+
+source_file="res://Remilia/images/charui/spine/remilia_standing.spine-json"
+dest_files=["res://.godot/imported/remilia_standing.spine-json-4501e7aa646ac23d0081a481e5984cd6.spjson"]
+
+[params]
+
