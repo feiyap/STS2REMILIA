@@ -1,10 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
-using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
 using MegaCrit.Sts2.Core.ValueProps;
 using Remilia.RemiliaCode.Cards.Ancient;
@@ -25,18 +22,12 @@ public class BloodSucking() : RemiliaCard(1,
         CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
-        AttackCommand attackCommand = await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)
+        var attackCommand = await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play)
             .Targeting(play.Target)
-            .WithHitVfxNode((Creature t) => NScratchVfx.Create(t, goingRight: true))
+            .WithHitVfxNode(static t => NScratchVfx.Create(t, goingRight: true))
             .Execute(choiceContext);
-        
-        int value1 = attackCommand.Results.SelectMany((List<DamageResult> r) => r).Sum(r => r.TotalDamage + r.OverkillDamage);
-        int value2 = RemiliaBloodPool.Get(Owner);
-        int value3 = Math.Max(0, base.Owner.Creature.MaxHp - base.Owner.Creature.CurrentHp);
-        int count = new[] { value1, value2, value3 }.Min();
-        
-        await RemiliaBloodPool.Lose(Owner, count, this);
-        await CreatureCmd.Heal(base.Owner.Creature, count);
+
+        await RemiliaBloodPool.ConsumeAndHeal(Owner, RemiliaBloodPool.SumDealtDamage(attackCommand), this);
     }
     
     protected override void OnUpgrade()

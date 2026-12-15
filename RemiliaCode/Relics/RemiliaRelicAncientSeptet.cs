@@ -15,7 +15,7 @@ public class RemiliaRelicAncientSeptet() : RemiliaRelic
 
     protected override IEnumerable<DynamicVar> CanonicalVars => [new MaxHpVar(1m)];
 
-    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature target, bool wasRemovalPrevented, float deathAnimLength)
+    public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature target, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
         if (target.Side != base.Owner.Creature.Side && target.Powers.All((PowerModel p) => p.ShouldOwnerDeathTriggerFatal()))
         {
