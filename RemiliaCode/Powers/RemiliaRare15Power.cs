@@ -32,14 +32,14 @@ public class RemiliaRare15Power : RemiliaPower
         {
             return playCount;
         }
-        return playCount + 1;
+        return playCount + base.Amount;
     }
 
     public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
     {
         if (side == base.Owner.Side)
         {
-            await PowerCmd.Decrement(this);
+            await PowerCmd.Remove(this);
         }
     }
 }

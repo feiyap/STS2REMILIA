@@ -21,13 +21,16 @@ public class RemiliaRare9() : RemiliaCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (play.Target?.Player is not { } targetPlayer)
+            return;
+
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
-        foreach (CardModel item in PileType.Hand.GetPile(play.Target.Player).Cards.ToList())
+        foreach (CardModel item in PileType.Hand.GetPile(targetPlayer).Cards.ToList())
         {
             await CardPileCmd.Add(item, PileType.Draw);
         }
-        await CardPileCmd.Shuffle(choiceContext, play.Target.Player);
-        await CardPileCmd.Draw(choiceContext, base.DynamicVars.Cards.BaseValue, play.Target.Player);
+        await CardPileCmd.Shuffle(choiceContext, targetPlayer);
+        await CardPileCmd.Draw(choiceContext, base.DynamicVars.Cards.BaseValue, targetPlayer);
     }
 
     protected override void OnUpgrade()

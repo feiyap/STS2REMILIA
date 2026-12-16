@@ -21,6 +21,9 @@ public class RemiliaRare7() : RemiliaCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (base.CombatState == null)
+            return;
+
         await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)
             .TargetingAllOpponents(base.CombatState)
             .WithHitVfxNode((Creature t) => NScratchVfx.Create(t, goingRight: true))

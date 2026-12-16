@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.Powers;
+using Remilia.RemiliaCode.Cards.Uncommon;
 using Remilia.RemiliaCode.Powers;
 
 #nullable enable
@@ -37,7 +38,13 @@ public class RemiliaUncommon24Power : RemiliaPower, ITemporaryPower
 
   public void IgnoreNextInstance() => this._shouldIgnoreNextInstance = true;
   
-  public AbstractModel OriginModel { get; }
+  public AbstractModel OriginModel => ModelDb.Card<RemiliaUncommon24>();
+
+  protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+  [
+    HoverTipFactory.FromPower<StrengthPower>(),
+    HoverTipFactory.FromPower<DexterityPower>()
+  ];
 
   public override async Task BeforeApplied(
     Creature target,
@@ -51,8 +58,8 @@ public class RemiliaUncommon24Power : RemiliaPower, ITemporaryPower
     }
     else
     {
-      StrengthPower strPower = await PowerCmd.Apply<StrengthPower>(new ThrowingPlayerChoiceContext(), target, (Decimal) this.Sign * amount, applier, cardSource, true);
-      DexterityPower sexPower = await PowerCmd.Apply<DexterityPower>(new ThrowingPlayerChoiceContext(), target, (Decimal) this.Sign * amount, applier, cardSource, true);
+      await PowerCmd.Apply<StrengthPower>(new ThrowingPlayerChoiceContext(), target, (Decimal) this.Sign * amount, applier, cardSource, true);
+      await PowerCmd.Apply<DexterityPower>(new ThrowingPlayerChoiceContext(), target, (Decimal) this.Sign * amount, applier, cardSource, true);
     }
   }
 
@@ -72,8 +79,8 @@ public class RemiliaUncommon24Power : RemiliaPower, ITemporaryPower
     }
     else
     {
-      StrengthPower strPower = await PowerCmd.Apply<StrengthPower>(choiceContext,temporaryStrengthPower.Owner, (Decimal) temporaryStrengthPower.Sign * amount, applier, cardSource, true);
-      DexterityPower dexPower = await PowerCmd.Apply<DexterityPower>(choiceContext,temporaryStrengthPower.Owner, (Decimal) temporaryStrengthPower.Sign * amount, applier, cardSource, true);
+      await PowerCmd.Apply<StrengthPower>(choiceContext, temporaryStrengthPower.Owner, (Decimal) temporaryStrengthPower.Sign * amount, applier, cardSource, true);
+      await PowerCmd.Apply<DexterityPower>(choiceContext, temporaryStrengthPower.Owner, (Decimal) temporaryStrengthPower.Sign * amount, applier, cardSource, true);
     }
   }
 
@@ -84,7 +91,7 @@ public class RemiliaUncommon24Power : RemiliaPower, ITemporaryPower
       return;
     power.Flash();
     await PowerCmd.Remove((PowerModel) power);
-    StrengthPower stPower = await PowerCmd.Apply<StrengthPower>(choiceContext, power.Owner, (Decimal) (-power.Sign * power.Amount), power.Owner, (CardModel) null);
-    DexterityPower dexthPower = await PowerCmd.Apply<DexterityPower>(choiceContext, power.Owner, (Decimal) (-power.Sign * power.Amount), power.Owner, (CardModel) null);
+    await PowerCmd.Apply<StrengthPower>(choiceContext, power.Owner, (Decimal) (-power.Sign * power.Amount), power.Owner, null);
+    await PowerCmd.Apply<DexterityPower>(choiceContext, power.Owner, (Decimal) (-power.Sign * power.Amount), power.Owner, null);
   }
 }

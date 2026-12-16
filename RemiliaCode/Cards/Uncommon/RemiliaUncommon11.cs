@@ -19,16 +19,15 @@ public class RemiliaUncommon11() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(base.CombatState)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Execute(choiceContext);
-        
-        int value1 = base.DynamicVars["BloodCost"].IntValue;
-        int value2 = RemiliaBloodPool.Get(Owner);
-        int value3 = Math.Max(0, base.Owner.Creature.MaxHp - base.Owner.Creature.CurrentHp);
-        int count = new[] { value1, value2, value3 }.Min();
-        await RemiliaBloodPool.Lose(Owner, count, this);
-        await CreatureCmd.Heal(base.Owner.Creature, count);
+        if (base.CombatState != null)
+        {
+            await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(base.CombatState)
+                .WithHitFx("vfx/vfx_attack_slash")
+                .Execute(choiceContext);
+        }
+
+        if (base.Owner.Creature.IsAlive)
+            await RemiliaBloodPool.ConsumeAndHeal(Owner, base.DynamicVars["BloodCost"].IntValue, this);
     }
 
     protected override void OnUpgrade()

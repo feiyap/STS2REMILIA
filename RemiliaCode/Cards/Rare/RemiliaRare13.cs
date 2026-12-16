@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Localization.DynamicVars;
 using MegaCrit.Sts2.Core.Models.Powers;
 using Remilia.RemiliaCode.Cards;
@@ -15,11 +16,14 @@ public class RemiliaRare13() : RemiliaCard(1,
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromKeyword(CardKeyword.Retain)];
+
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        int num = 10 - base.Owner.PlayerCombatState.Hand.Cards.Count;
+        int handCount = base.Owner.PlayerCombatState?.Hand.Cards.Count ?? 0;
+        int num = CardPile.MaxCardsInHand - handCount;
         await CardPileCmd.Draw(choiceContext, num, base.Owner);
 
         if (base.IsUpgraded)

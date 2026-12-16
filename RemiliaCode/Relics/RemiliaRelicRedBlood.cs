@@ -40,21 +40,25 @@ public class RemiliaRelicRedBlood() : RemiliaRelic
     
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        int count = (int)base.DynamicVars["HpLossReduction"].BaseValue * result.UnblockedDamage / 100;
         if (target == base.Owner.Creature && result.UnblockedDamage > 0)
         {
-            Flash();
-            await RemiliaBloodPool.Gain(base.Owner, count, this);
+            int count = (int)base.DynamicVars["HpLossReduction"].BaseValue * result.UnblockedDamage / 100;
+            if (count > 0)
+            {
+                Flash();
+                await RemiliaBloodPool.Gain(base.Owner, count, this);
+            }
         }
     }
     
     public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
     {
-        if (side == base.Owner.Creature.Side && combatState.RoundNumber <= 1)
+        if (side == base.Owner.Creature.Side && combatState.RoundNumber <= 1 && SavedBlood > 0)
         {
             Flash();
-            await RemiliaBloodPool.Gain(base.Owner, SavedBlood, this);
+            int amount = SavedBlood;
             SavedBlood = 0;
+            await RemiliaBloodPool.Gain(base.Owner, amount, this);
         }
     }
     
@@ -62,9 +66,11 @@ public class RemiliaRelicRedBlood() : RemiliaRelic
     {
         if (!base.Owner.Creature.IsDead)
         {
-            Flash();
             int count = RemiliaBloodPool.Get(base.Owner);
-            SavedBlood = (int)((base.DynamicVars["BloodPoolLift"].BaseValue * count) / 100);
+            int saved = (int)((base.DynamicVars["BloodPoolLift"].BaseValue * count) / 100);
+            SavedBlood = saved;
+            if (saved > 0)
+                Flash();
         }
 
         return Task.CompletedTask;

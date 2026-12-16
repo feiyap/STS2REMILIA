@@ -24,20 +24,24 @@ public class RemiliaRare3() : RemiliaCard(3,
         new CalculatedDamageVar(ValueProp.Move).WithMultiplier((CardModel _, Creature? target) => target?.GetPowerAmount<ClawPrints>() ?? 0)
     ];
     
-    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromPower<ClawPrints>()];
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+    [
+        HoverTipFactory.FromPower<ClawPrints>(),
+        HoverTipFactory.Static(StaticHoverTip.Fatal),
+        HoverTipFactory.FromKeyword(CardKeyword.Exhaust),
+        HoverTipFactory.FromKeyword(CardKeyword.Ethereal)
+    ];
 
     protected override async Task OnPlay(
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
         ArgumentNullException.ThrowIfNull(play.Target, "cardPlay.Target");
+        bool shouldTriggerFatal = play.Target.Powers.All((PowerModel p) => p.ShouldOwnerDeathTriggerFatal());
         AttackCommand attackCommand = await DamageCmd.Attack(base.DynamicVars.CalculatedDamage).FromCard(this, play).Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_blunt", null, "blunt_attack.mp3")
             .Execute(choiceContext);
-        
-        bool shouldTriggerFatal = play.Target.Powers.All((PowerModel p) => p.ShouldOwnerDeathTriggerFatal());
 
-        isFatal = false;
         if (shouldTriggerFatal && attackCommand.Results.SelectMany((List<DamageResult> r) => r).Any((DamageResult r) => r.WasTargetKilled))
         {
             isFatal = true;
@@ -46,14 +50,17 @@ public class RemiliaRare3() : RemiliaCard(3,
     
     public override async Task AfterCardPlayedLate(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        if (cardPlay.Card.Owner == base.Owner && cardPlay.Card == this && base.Pile.Type != PileType.Hand && isFatal)
+        if (cardPlay.Card.Owner == base.Owner && cardPlay.Card == this && isFatal)
         {
-            CardModel cardModel = cardPlay.Card.CreateClone();
-            //await CardPileCmd.Add(this, PileType.Hand);
-            cardModel.SetToFreeThisTurn();
-            cardModel.AddKeyword(CardKeyword.Exhaust);
-            cardModel.AddKeyword(CardKeyword.Ethereal);
-            await CardPileCmd.AddGeneratedCardToCombat(cardModel, PileType.Hand, base.Owner);
+            isFatal = false;
+            if (base.Pile?.Type != PileType.Hand)
+            {
+                CardModel cardModel = cardPlay.Card.CreateClone();
+                cardModel.SetToFreeThisCombat();
+                cardModel.AddKeyword(CardKeyword.Exhaust);
+                cardModel.AddKeyword(CardKeyword.Ethereal);
+                await CardPileCmd.AddGeneratedCardToCombat(cardModel, PileType.Hand, base.Owner);
+            }
         }
     }
 

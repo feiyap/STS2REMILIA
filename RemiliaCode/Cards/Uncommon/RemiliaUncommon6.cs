@@ -28,7 +28,8 @@ public class RemiliaUncommon6() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        AttackCommand attackCommand = await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)
+        ArgumentNullException.ThrowIfNull(play.Target);
+        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)
             .Targeting(play.Target)
             .WithHitVfxNode((Creature t) => NScratchVfx.Create(t, goingRight: true))
             .Execute(choiceContext);
@@ -37,10 +38,14 @@ public class RemiliaUncommon6() : RemiliaCard(1,
         int count = 0;
         foreach (CardModel item in list)
         {
+            if (item.Pile?.Type != PileType.Hand)
+                continue;
+
             await CardCmd.Exhaust(choiceContext, item);
             count++;
         }
-        await PowerCmd.Apply<StrengthPower>(choiceContext, base.Owner.Creature, count, base.Owner.Creature, this);
+        if (count > 0)
+            await PowerCmd.Apply<StrengthPower>(choiceContext, base.Owner.Creature, count, base.Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

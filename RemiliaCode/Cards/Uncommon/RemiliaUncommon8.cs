@@ -28,7 +28,8 @@ public class RemiliaUncommon8() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        Dictionary<PowerModel, int> debuffAmounts = (from p in play.Target!.Powers
+        ArgumentNullException.ThrowIfNull(play.Target);
+        Dictionary<PowerModel, int> debuffAmounts = (from p in play.Target.Powers
             where p.TypeForCurrentAmount == PowerType.Debuff
             select ((PowerModel)p.ClonePreservingMutability(), Amount: p.Amount)).ToDictionary();
         foreach (KeyValuePair<PowerModel, int> item in debuffAmounts.ToList())
@@ -45,28 +46,33 @@ public class RemiliaUncommon8() : RemiliaCard(1,
         await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play).Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
-        foreach (Creature enemy in base.CombatState.HittableEnemies)
+        if (base.CombatState != null)
         {
-            if (enemy == play.Target)
-                continue;
-
-            foreach (KeyValuePair<PowerModel, int> item in debuffAmounts)
+            foreach (Creature enemy in base.CombatState.HittableEnemies.ToList())
             {
-                if (item.Value == 0)
+                if (enemy == play.Target || !enemy.IsAlive)
                     continue;
 
-                PowerModel powerModel = PowerCmd.FindExistingInstanceForStacking(item.Key, enemy, item.Key.Applier);
-                if (powerModel != null)
-                    await PowerCmd.ModifyAmount(choiceContext, powerModel, item.Value, item.Key.Applier, this);
-                else
+                foreach (KeyValuePair<PowerModel, int> item in debuffAmounts)
                 {
-                    PowerModel power = (PowerModel)item.Key.ClonePreservingMutability();
-                    await PowerCmd.Apply(choiceContext, power, enemy, item.Value, item.Key.Applier, this);
+                    if (!enemy.IsAlive)
+                        break;
+                    if (item.Value == 0)
+                        continue;
+
+                    PowerModel? powerModel = PowerCmd.FindExistingInstanceForStacking(item.Key, enemy, item.Key.Applier);
+                    if (powerModel != null)
+                        await PowerCmd.ModifyAmount(choiceContext, powerModel, item.Value, item.Key.Applier, this);
+                    else
+                    {
+                        PowerModel power = (PowerModel)item.Key.ClonePreservingMutability();
+                        await PowerCmd.Apply(choiceContext, power, enemy, item.Value, item.Key.Applier, this);
+                    }
                 }
             }
+
+            await BloodCurse.CreateInHand(base.Owner, base.CombatState);
         }
-        
-        await BloodCurse.CreateInHand(base.Owner, base.CombatState);
     }
 
     protected override void OnUpgrade()

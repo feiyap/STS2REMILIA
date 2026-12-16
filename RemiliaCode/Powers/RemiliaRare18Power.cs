@@ -15,9 +15,10 @@ public class RemiliaRare18Power : RemiliaPower
     
     public override Task AfterDeath(PlayerChoiceContext choiceContext, Creature creature, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
-        if (wasRemovalPrevented)
+        if (wasRemovalPrevented || creature == base.Owner || !base.Owner.IsAlive)
             return Task.CompletedTask;
         
+        Flash();
         return RemiliaBloodPool.Gain(base.Owner.Player, Amount, this);
     }
 }

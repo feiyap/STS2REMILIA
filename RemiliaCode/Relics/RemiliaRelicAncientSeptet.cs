@@ -17,6 +17,9 @@ public class RemiliaRelicAncientSeptet() : RemiliaRelic
 
     public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature target, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
+        if (wasRemovalPrevented)
+            return;
+
         if (target.Side != base.Owner.Creature.Side && target.Powers.All((PowerModel p) => p.ShouldOwnerDeathTriggerFatal()))
         {
             Flash();

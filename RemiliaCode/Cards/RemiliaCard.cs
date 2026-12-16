@@ -77,6 +77,12 @@ public abstract class RemiliaCard(int cost, CardType type, CardRarity rarity, Ta
         EnsureBloodCostBound();
     }
 
+    protected override void AfterDowngraded()
+    {
+        base.AfterDowngraded();
+        EnsureBloodCostBound();
+    }
+
     internal void EnsureBloodCostBound()
     {
         if (AutoBindBloodCost)

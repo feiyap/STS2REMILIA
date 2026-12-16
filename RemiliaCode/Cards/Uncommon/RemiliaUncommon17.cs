@@ -24,7 +24,7 @@ public class RemiliaUncommon17() : RemiliaCard(1,
     {
         await CardPileCmd.Draw(choiceContext, base.DynamicVars.Cards.IntValue, base.Owner);
 
-        if (play.Target.Monster.IntendsToAttack)
+        if (play.Target?.Monster?.IntendsToAttack == true)
         {
             await CommonActions.CardBlock(this, play);
         }

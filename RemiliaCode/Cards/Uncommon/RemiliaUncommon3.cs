@@ -21,15 +21,14 @@ public class RemiliaUncommon3() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target);
         AttackCommand attackCommand = await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)
             .Targeting(play.Target)
             .WithHitVfxNode((Creature t) => NScratchVfx.Create(t, goingRight: true))
             .Execute(choiceContext);
-        
-        
-        int count = attackCommand.Results.SelectMany((List<DamageResult> r) => r).Sum((DamageResult r) => r.TotalDamage + r.OverkillDamage);
-        
-        if (IsDrawInRound())
+
+        int count = RemiliaBloodPool.SumDealtDamage(attackCommand);
+        if (count > 0 && IsDrawInRound())
         {
             await RemiliaBloodPool.Gain(Owner, count, this);
         }

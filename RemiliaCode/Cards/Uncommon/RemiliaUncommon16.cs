@@ -21,7 +21,10 @@ public class RemiliaUncommon16() : RemiliaCard(1,
     {
         int value2 = RemiliaBloodPool.Get(Owner);
         int value3 = Math.Max(0, base.Owner.Creature.MaxHp - base.Owner.Creature.CurrentHp);
-        int count = new[] { value2, value3 }.Min();
+        int count = Math.Min(value2, value3);
+        if (count <= 0)
+            return;
+
         await RemiliaBloodPool.Lose(Owner, count, this);
         await CreatureCmd.Heal(base.Owner.Creature, count);
     }

@@ -1,4 +1,6 @@
 using Remilia.RemiliaCode.Utils;
+using MegaCrit.Sts2.Core.Combat;
+using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
@@ -33,6 +35,19 @@ public class RemiliaUncommon4() : RemiliaCard(4,
         base.DynamicVars.Damage.UpgradeValueBy(6m);
     }
     
+    public override Task AfterCardEnteredCombat(CardModel card)
+    {
+        if (card != this || base.IsClone)
+            return Task.CompletedTask;
+
+        int amount = CombatManager.Instance.History.Entries.OfType<DamageReceivedEntry>()
+            .Count(e => e.Receiver == base.Owner.Creature && e.Result.UnblockedDamage > 0);
+        if (amount > 0)
+            ReduceCostBy(amount);
+
+        return Task.CompletedTask;
+    }
+
     public override Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
         if (this.IsInCombat && target == base.Owner.Creature && result.UnblockedDamage > 0)

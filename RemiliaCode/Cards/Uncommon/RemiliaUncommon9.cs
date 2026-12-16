@@ -33,6 +33,7 @@ public class RemiliaUncommon9() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target);
         await CreatureCmd.LoseBlock(choiceContext, play.Target, play.Target.Block, base.Owner.Creature);
         if (play.Target.HasPower<ArtifactPower>())
         {
@@ -45,7 +46,8 @@ public class RemiliaUncommon9() : RemiliaCard(1,
             .Execute(choiceContext);
         await PowerCmd.Apply<BloodPlague>(choiceContext, play.Target, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, this);
         
-        await BloodCurse.CreateInHand(base.Owner, base.CombatState);
+        if (base.CombatState != null)
+            await BloodCurse.CreateInHand(base.Owner, base.CombatState);
     }
 
     protected override void OnUpgrade()

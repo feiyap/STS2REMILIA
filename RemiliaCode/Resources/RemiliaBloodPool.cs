@@ -22,7 +22,7 @@ public static class RemiliaBloodPool
     private const string CombatUiRowLocalId = "blood_pool_row";
 
     /// <summary>
-    /// 相对能量计数器原点的偏移：右侧 120、上方 120。
+    /// 相对能量计数器原点的偏移：右侧 120、上方 60。
     /// </summary>
     private static readonly Vector2 EnergyCounterOffset = new(120f, -60f);
 
@@ -90,7 +90,7 @@ public static class RemiliaBloodPool
         return SecondaryResourceCmd.Lose(player, Definition.Id, amount, source);
     }
 
-    public static Task Spend(Player? player, int amount, CardModel? card = null, AbstractModel? source = null)
+    public static Task<bool> Spend(Player? player, int amount, CardModel? card = null, AbstractModel? source = null)
     {
         if (player == null || Definition == null)
             return Task.FromResult(false);

@@ -23,6 +23,9 @@ public class RemiliaRare2() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (base.CombatState == null)
+            return;
+
         await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play).TargetingAllOpponents(base.CombatState)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);

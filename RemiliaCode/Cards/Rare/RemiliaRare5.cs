@@ -18,7 +18,7 @@ public class RemiliaRare5() : RemiliaCard(1,
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CalculationBaseVar(15m),
         new ExtraDamageVar(3m),
-        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((CardModel card, Creature? _) => card.Owner.PlayerCombatState?.AllCards.Count((CardModel c) => c.Type == CardType.Curse) ?? 0)
+        new CalculatedDamageVar(ValueProp.Move).WithMultiplier((CardModel card, Creature? _) => card.Owner?.PlayerCombatState?.AllCards.Count((CardModel c) => c.Type == CardType.Curse) ?? 0)
     ];
     
     protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromCard<BloodCurse>()];
@@ -27,11 +27,13 @@ public class RemiliaRare5() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target);
         await DamageCmd.Attack(base.DynamicVars.CalculatedDamage).FromCard(this, play).Targeting(play.Target)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);
         
-        await BloodCurse.CreateInHand(base.Owner, base.CombatState);
+        if (base.CombatState != null)
+            await BloodCurse.CreateInHand(base.Owner, base.CombatState);
     }
 
     protected override void OnUpgrade()

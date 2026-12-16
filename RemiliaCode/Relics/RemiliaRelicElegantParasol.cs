@@ -22,7 +22,11 @@ public class RemiliaRelicElegantParasol() : RemiliaRelic
         {
             return 0;
         }
-        return 1;
+        if (target == null || target.Side == base.Owner.Creature.Side)
+        {
+            return 0;
+        }
+        return amount < 0m ? -1m : 1m;
     }
 
     public override Task AfterModifyingPowerAmountGiven(PowerModel power)

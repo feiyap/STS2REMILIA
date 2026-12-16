@@ -23,11 +23,11 @@ public class RemiliaUncommon21() : RemiliaCard(0,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (base.CombatState == null)
+            return;
+
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
-        foreach (Creature hittableEnemy in base.CombatState.HittableEnemies)
-        {
-            await PowerCmd.Apply<BloodPlague>(choiceContext, hittableEnemy, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, this);
-        }
+        await PowerCmd.Apply<BloodPlague>(choiceContext, base.CombatState.HittableEnemies, base.DynamicVars["BloodPlague"].BaseValue, base.Owner.Creature, this);
     }
 
     protected override void OnUpgrade()

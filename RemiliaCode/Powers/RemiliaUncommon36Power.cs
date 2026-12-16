@@ -14,6 +14,9 @@ public class RemiliaUncommon36Power : RemiliaPower
     public override async Task AfterCardExhausted(PlayerChoiceContext choiceContext, CardModel card, bool _)
     {
         if (card.Owner.Creature == base.Owner)
+        {
+            Flash();
             await RemiliaBloodPool.Gain(base.Owner.Player, Amount, this);
+        }
     }
 }

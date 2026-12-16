@@ -19,6 +19,9 @@ public class RemiliaAncient2() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        if (CombatState == null)
+            return;
+
         var attackCommand = await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, play)
             .TargetingAllOpponents(CombatState)
             .WithHitVfxNode(static t => NScratchVfx.Create(t, goingRight: true))

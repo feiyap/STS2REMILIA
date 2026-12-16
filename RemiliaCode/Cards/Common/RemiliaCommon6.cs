@@ -13,6 +13,8 @@ public class RemiliaCommon6() : RemiliaCard(1,
     CardType.Skill, CardRarity.Common,
     TargetType.Self)
 {
+    public override bool GainsBlock => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(7m, ValueProp.Move), new DynamicVar("BloodPool", 1m)];
 
     protected override async Task OnPlay(

@@ -25,10 +25,13 @@ public class RemiliaRare14() : RemiliaCard(3,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        IEnumerable<Creature> enumerable = from c in base.CombatState.GetTeammatesOf(base.Owner.Creature)
+        if (base.CombatState == null)
+            return;
+
+        List<Creature> teammates = (from c in base.CombatState.GetTeammatesOf(base.Owner.Creature)
             where c != null && c.IsAlive && c.IsPlayer
-            select c;
-        foreach (Creature item in enumerable)
+            select c).ToList();
+        foreach (Creature item in teammates)
         {
             await PowerCmd.Apply<IntangiblePower>(choiceContext, item, base.DynamicVars["IntangiblePower"].BaseValue, base.Owner.Creature, this);
         }

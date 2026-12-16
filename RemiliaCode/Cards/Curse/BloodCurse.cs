@@ -19,6 +19,10 @@ public class BloodCurse() : RemiliaCard(0,
     
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
+    public override bool CanBeGeneratedInCombat => false;
+
+    public override int MaxUpgradeLevel => 0;
+
     public override bool HasTurnEndInHandEffect => true;
     
     protected override async Task OnPlay(
@@ -43,7 +47,7 @@ public class BloodCurse() : RemiliaCard(0,
     
     public static async Task<IEnumerable<CardModel>> CreateInHand(Player owner, int count, ICombatState combatState)
     {
-        if (count == 0)
+        if (count <= 0)
         {
             return Array.Empty<CardModel>();
         }

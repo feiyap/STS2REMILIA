@@ -29,7 +29,7 @@ public class RemiliaRare12() : RemiliaCard(0,
         }
         await CardPileCmd.Shuffle(choiceContext, base.Owner);
         
-        CardSelectorPrefs prefs = new CardSelectorPrefs(base.SelectionScreenPrompt, 5);
+        CardSelectorPrefs prefs = new CardSelectorPrefs(base.SelectionScreenPrompt, base.DynamicVars.Cards.IntValue);
         List<CardModel> cardsIn = PileType.Draw.GetPile(base.Owner).Cards.ToList();
         foreach (CardModel cm in await CardSelectCmd.FromSimpleGrid(choiceContext, cardsIn, base.Owner, prefs))
         {

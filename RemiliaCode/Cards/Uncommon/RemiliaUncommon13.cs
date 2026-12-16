@@ -19,6 +19,7 @@ public class RemiliaUncommon13() : RemiliaCard(1,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
+        ArgumentNullException.ThrowIfNull(play.Target);
         await CreatureCmd.TriggerAnim(base.Owner.Creature, "Cast", base.Owner.Character.CastAnimDelay);
         
         await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).FromCard(this, play)

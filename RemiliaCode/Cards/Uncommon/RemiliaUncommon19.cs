@@ -16,8 +16,6 @@ public class RemiliaUncommon19() : RemiliaCard(0,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [new DynamicVar("BloodPool", 3m), new CardsVar(1)];
     
-    protected override IEnumerable<IHoverTip> AdditionalHoverTips => [HoverTipFactory.FromKeyword(CardKeyword.Exhaust)];
-    
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
     protected override async Task OnPlay(
@@ -29,7 +27,7 @@ public class RemiliaUncommon19() : RemiliaCard(0,
         
         if (base.IsUpgraded)
         {
-            CardModel cardModel = (await CardSelectCmd.FromHand(prefs: new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1), context: choiceContext, player: base.Owner, filter: null, source: this)).FirstOrDefault();
+            CardModel? cardModel = (await CardSelectCmd.FromHand(prefs: new CardSelectorPrefs(CardSelectorPrefs.ExhaustSelectionPrompt, 1), context: choiceContext, player: base.Owner, filter: null, source: this)).FirstOrDefault();
             if (cardModel != null)
             {
                 await CardCmd.Exhaust(choiceContext, cardModel);
@@ -37,7 +35,7 @@ public class RemiliaUncommon19() : RemiliaCard(0,
             return;
         }
         CardPile pile = PileType.Hand.GetPile(base.Owner);
-        CardModel cardModel2 = base.Owner.RunState.Rng.CombatCardSelection.NextItem(pile.Cards);
+        CardModel? cardModel2 = base.Owner.RunState.Rng.CombatCardSelection.NextItem(pile.Cards);
         if (cardModel2 != null)
         {
             await CardCmd.Exhaust(choiceContext, cardModel2);

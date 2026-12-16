@@ -18,6 +18,9 @@ public class RemiliaUncommon32Power : RemiliaPower
         if (base.Amount <= 0)
             return true;
 
+        if (RemiliaBloodPool.Get(base.Owner.Player) <= 0)
+            return true;
+
         return false;
     }
 

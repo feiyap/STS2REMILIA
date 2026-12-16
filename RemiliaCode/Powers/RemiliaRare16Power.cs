@@ -23,10 +23,10 @@ public class RemiliaRare16Power : RemiliaPower
     
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target == base.Owner && result.UnblockedDamage > 0)
+        if (target == base.Owner && base.Owner.IsAlive && result.UnblockedDamage > 0 && base.Owner.Player is { } player)
         {
             Flash();
-            await PlayerCmd.GainEnergy(base.Amount, this.Owner.Player);
+            await PlayerCmd.GainEnergy(base.Amount, player);
         }
     }
 }

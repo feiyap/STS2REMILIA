@@ -1,6 +1,5 @@
-using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
-using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Powers;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 
@@ -11,11 +10,12 @@ public class RemiliaCommon19Power : RemiliaPower
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
     
-    public override async Task AfterSideTurnStart(CombatSide side, IReadOnlyList<Creature> participants, ICombatState combatState)
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
     {
-        if (side == base.Owner.Side)
+        if (player == base.Owner.Player)
         {
-            await CardPileCmd.Draw(new BlockingPlayerChoiceContext(), 1, base.Owner.Player);
+            Flash();
+            await CardPileCmd.Draw(choiceContext, 1, player);
             await PowerCmd.Decrement(this);
         }
     }

@@ -31,11 +31,11 @@ public class RemiliaRare21Power : RemiliaPower
         {
             return 1m;
         }
-        if (dealer != base.Owner && !base.Owner.Pets.Contains<Creature>(dealer))
+        if (dealer == null || (dealer != base.Owner && !base.Owner.Pets.Contains(dealer)))
         {
             return 1m;
         }
-        if (target == null || target.CurrentHp > base.Owner?.MaxHp)
+        if (target == null || target.Side == base.Owner.Side || target.CurrentHp >= base.Owner.MaxHp)
         {
             return 1m;
         }

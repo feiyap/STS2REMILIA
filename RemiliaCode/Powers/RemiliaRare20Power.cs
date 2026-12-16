@@ -27,12 +27,21 @@ public class RemiliaRare20Power : RemiliaPower
         if (command.ModelSource is not CardModel cardSource || cardSource.Type != CardType.Attack)
             return;
 
-        foreach (DamageResult result in command.Results.SelectMany(r => r))
+        if (command.Results == null)
+            return;
+
+        foreach (var hits in command.Results)
         {
-            if (result.UnblockedDamage > 0 && result.Receiver.IsAlive)
+            if (hits == null)
+                continue;
+
+            foreach (DamageResult result in hits)
             {
-                Flash();
-                await PowerCmd.Apply<ClawPrints>(choiceContext, result.Receiver, base.Amount, base.Owner, cardSource);
+                if (result != null && result.UnblockedDamage > 0 && result.Receiver.IsAlive)
+                {
+                    Flash();
+                    await PowerCmd.Apply<ClawPrints>(choiceContext, result.Receiver, base.Amount, base.Owner, cardSource);
+                }
             }
         }
     }

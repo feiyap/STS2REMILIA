@@ -18,12 +18,11 @@ public class RemiliaUncommon5() : RemiliaCard(2,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        int count = 2;
-        if (base.CombatState.Enemies.Count == 1)
-        {
-            count = 3;
-        }
-        AttackCommand attackCommand = await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).WithHitCount(count).FromCard(this, play)
+        if (base.CombatState == null)
+            return;
+
+        int count = base.CombatState.HittableEnemies.Count == 1 ? 3 : 2;
+        await DamageCmd.Attack(base.DynamicVars.Damage.BaseValue).WithHitCount(count).FromCard(this, play)
             .TargetingAllOpponents(base.CombatState)
             .WithHitFx("vfx/vfx_attack_slash")
             .Execute(choiceContext);

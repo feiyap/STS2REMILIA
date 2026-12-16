@@ -14,6 +14,8 @@ public class RemiliaUncommon18() : RemiliaCard(2,
     CardType.Skill, CardRarity.Uncommon,
     TargetType.Self)
 {
+    public override bool GainsBlock => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars => [
         new CalculationBaseVar(0m),
         new CalculationExtraVar(1m),
@@ -26,8 +28,7 @@ public class RemiliaUncommon18() : RemiliaCard(2,
         PlayerChoiceContext choiceContext,
         CardPlay play)
     {
-        decimal blockValue = RemiliaBloodPool.Get(Owner);
-        await CreatureCmd.GainBlock(base.Owner.Creature, blockValue, base.DynamicVars.CalculatedBlock.Props, play);
+        await CreatureCmd.GainBlock(base.Owner.Creature, base.DynamicVars.CalculatedBlock.Calculate(play.Target), base.DynamicVars.CalculatedBlock.Props, play);
     }
 
     protected override void OnUpgrade()

@@ -20,7 +20,7 @@ public class RemiliaRelicBloodstainedDress() : RemiliaRelic, ISecondaryResourceH
 
     public async Task AfterSecondaryResourceChanged(SecondaryResourceChangeContext context)
     {
-        if (context.Definition.Id != RemiliaBloodPool.Id || context.Delta >= 0)
+        if (context.Player != base.Owner || context.Definition.Id != RemiliaBloodPool.Id || context.Delta >= 0)
             return;
 
         Flash();

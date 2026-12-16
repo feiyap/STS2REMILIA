@@ -19,20 +19,25 @@ namespace Remilia.RemiliaCode.Powers;
 public class RemiliaRare23Power : RemiliaPower
 {
     public override PowerType Type => PowerType.Buff;
-    public override PowerStackType StackType => PowerStackType.Counter;
+    public override PowerStackType StackType => PowerStackType.Single;
     
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [HoverTipFactory.FromPower<ClawPrints>()];
 
     public override async Task AfterDeath(PlayerChoiceContext choiceContext, Creature target, CardModel? source, bool wasRemovalPrevented, float deathAnimLength)
     {
-        if (target.Side != base.Owner.Side && target.GetPowerAmount<ClawPrints>() > 0)
+        if (wasRemovalPrevented)
+            return;
+
+        if (target.Side != base.Owner.Side && target.GetPowerAmount<ClawPrints>() > 0 &&
+            base.Owner.Player is { } player && base.Owner.CombatState is { } combatState)
         {
-            Flash();
             int count = target.GetPowerAmount<ClawPrints>();
-            Creature creature = base.Owner.Player.RunState.Rng.CombatTargets.NextItem(base.Owner.CombatState.HittableEnemies);
+            Creature? creature = player.RunState.Rng.CombatTargets.NextItem(
+                combatState.HittableEnemies.Where(e => e != target && e.IsAlive));
             if (creature != null)
             {
+                Flash();
                 await PowerCmd.Apply<ClawPrints>(choiceContext, creature, count, base.Owner, null);
             }
         }

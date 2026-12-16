@@ -6,44 +6,49 @@ namespace Remilia.RemiliaCode.Extensions;
 // 资源路径辅助方法。
 public static class StringExtensions
 {
+    private static string ResImagePath(params string[] segments)
+    {
+        return $"res://{MainFile.ModId}/images/{string.Join('/', segments).Replace('\\', '/')}";
+    }
+
     public static string ImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", path);
+        return ResImagePath(path);
     }
 
     public static string CardImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "card_portraits", path);
+        return ResImagePath("card_portraits", path);
     }
 
     public static string BigCardImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "card_portraits", "big", path);
+        return ResImagePath("card_portraits", "big", path);
     }
 
     public static string PowerImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "powers", path);
+        return ResImagePath("powers", path);
     }
 
     public static string BigPowerImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "powers", "big", path);
+        return ResImagePath("powers", "big", path);
     }
 
     public static string RelicImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "relics", path);
+        return ResImagePath("relics", path);
     }
 
     public static string BigRelicImagePath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "relics", "big", path);
+        return ResImagePath("relics", "big", path);
     }
 
     public static string CharacterUiPath(this string path)
     {
-        return Path.Join(MainFile.ModId, "images", "charui", path);
+        return ResImagePath("charui", path);
     }
 
     /// <summary>

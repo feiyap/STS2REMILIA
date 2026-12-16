@@ -24,25 +24,36 @@ public class RemiliaRare22Power : RemiliaPower
     protected override IEnumerable<DynamicVar> CanonicalVars =>
         [new DamageVar("SelfDamage", 1m, ValueProp.Unblockable | ValueProp.Unpowered)];
 
+    protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
+    [
+        HoverTipFactory.FromPower<StrengthPower>(),
+        HoverTipFactory.FromKeyword(CardKeyword.Exhaust)
+    ];
+
     public override async Task AfterCardDrawnEarly(PlayerChoiceContext choiceContext, CardModel card, bool fromHandDraw)
     {
-        if (card.Owner.Creature == base.Owner && card.Type == CardType.Curse)
+        if (card.Owner.Creature == base.Owner && card.Type == CardType.Curse && base.Owner.Player is { } player)
         {
-            await CreatureCmd.TriggerAnim(base.Owner, "Cast", base.Owner.Player.Character.CastAnimDelay);
+            Flash();
+            await CreatureCmd.TriggerAnim(base.Owner, "Cast", player.Character.CastAnimDelay);
             VfxCmd.PlayOnCreatureCenter(base.Owner, "vfx/vfx_bloody_impact");
             DamageVar damageVar = (DamageVar)base.DynamicVars["SelfDamage"];
             await CreatureCmd.Damage(choiceContext, base.Owner, damageVar, base.Owner);
-            
+
+            if (!base.Owner.IsAlive)
+                return;
+
             await CardCmd.Exhaust(choiceContext, card);
         }
     }
     
     public override async Task AfterCardExhausted(PlayerChoiceContext choiceContext, CardModel card, bool _)
     {
-        if (card.Owner.Creature == base.Owner && card.Type == CardType.Curse)
+        if (card.Owner.Creature == base.Owner && card.Type == CardType.Curse && base.Owner.IsAlive && base.Owner.Player is { } player)
         {
+            Flash();
             await PowerCmd.Apply<StrengthPower>(choiceContext, base.Owner, base.Amount, base.Owner, null);
-            await CardPileCmd.Draw(choiceContext, 1, base.Owner.Player);
+            await CardPileCmd.Draw(choiceContext, 1, player);
         }
     }
 }

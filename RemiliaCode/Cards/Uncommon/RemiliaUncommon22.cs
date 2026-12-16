@@ -22,8 +22,8 @@ public class RemiliaUncommon22() : RemiliaCard(1,
         CardPlay play)
     {
         await CommonActions.CardBlock(this, play);
-        await BloodCurse.CreateInHand(base.Owner, base.CombatState);
-        await BloodCurse.CreateInHand(base.Owner, base.CombatState);
+        if (base.CombatState != null)
+            await BloodCurse.CreateInHand(base.Owner, 2, base.CombatState);
     }
 
     protected override void OnUpgrade()

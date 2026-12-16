@@ -68,7 +68,8 @@
         <RitsuLibWorkshopDir Condition="'$(RitsuLibWorkshopDir)' == ''">$(SteamLibraryPath)/workshop/content/2868840/3747602295/</RitsuLibWorkshopDir>
         <RitsuLibPropsPath Condition="'$(RitsuLibPropsPath)' == '' and Exists('$(RitsuLibDeployDir)RitsuLib.References.props')">$(RitsuLibDeployDir)RitsuLib.References.props</RitsuLibPropsPath>
         <RitsuLibPropsPath Condition="'$(RitsuLibPropsPath)' == '' and Exists('$(RitsuLibWorkshopDir)RitsuLib.References.props')">$(RitsuLibWorkshopDir)RitsuLib.References.props</RitsuLibPropsPath>
-        <RitsuLibReferenceTarget Condition="'$(RitsuLibReferenceTarget)' == ''">0.114.0</RitsuLibReferenceTarget>
+        <RitsuLibCompatDir Condition="'$(RitsuLibPropsPath)' != ''">$([System.IO.Path]::GetDirectoryName('$(RitsuLibPropsPath)'))/compat/</RitsuLibCompatDir>
+        <RitsuLibReferenceTarget Condition="'$(RitsuLibReferenceTarget)' == '' and Exists('$(RitsuLibCompatDir)0.114.0/STS2-RitsuLib.dll')">0.114.0</RitsuLibReferenceTarget>
     </PropertyGroup>
 
     <Import Project="$(RitsuLibPropsPath)" Condition="'$(RitsuLibPropsPath)' != '' and Exists('$(RitsuLibPropsPath)')" />
@@ -87,7 +88,6 @@
     <ItemGroup>
         <AdditionalFiles Include="Remilia/localization/**/*.json" />
         <PackageReference Include="Nothing.STS2RitsuLib.ModAnalyzers" Version="0.8.1" />
-        <PackageReference Include="PostHog" Version="2.7.1" />
         <!-- Fallback for legacy single-DLL RitsuLib installs when RitsuLib.References.props is absent. -->
         <Reference Include="STS2-RitsuLib" Condition="'$(RitsuLibPropsPath)' == '' or !Exists('$(RitsuLibPropsPath)')">
             <HintPath>$(RitsuLibDeployDir)STS2-RitsuLib.dll</HintPath>

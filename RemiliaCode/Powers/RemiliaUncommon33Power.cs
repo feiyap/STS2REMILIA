@@ -15,7 +15,10 @@ public class RemiliaUncommon33Power : RemiliaPower
 
     public override async Task AfterCardDrawn(PlayerChoiceContext choiceContext, CardModel card, bool fromHandDraw)
     {
-        if (!fromHandDraw && card.Owner.Creature == base.Owner && card.Owner.Creature.CombatState.CurrentSide == card.Owner.Creature.Side)
+        if (!fromHandDraw && card.Owner.Creature == base.Owner && card.Owner.Creature.CombatState?.CurrentSide == card.Owner.Creature.Side)
+        {
+            Flash();
             await RemiliaBloodPool.Gain(base.Owner.Player, Amount, this);
+        }
     }
 }
