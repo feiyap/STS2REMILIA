@@ -1,7 +1,6 @@
 remilia_standing.png
 size:2048,1024
 filter:Linear,Linear
-pma:true
 401_eye_L
 bounds:930,164,28,17
 401_eye_R

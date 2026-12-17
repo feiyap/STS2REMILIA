@@ -2,6 +2,7 @@ using System.Reflection;
 using Godot;
 using MegaCrit.Sts2.Core.Modding;
 using Remilia.RemiliaCode.Cards;
+using Remilia.RemiliaCode.Character;
 using Remilia.RemiliaCode.Resources;
 using Remilia.RemiliaCode.Settings;
 using STS2RitsuLib;
@@ -28,6 +29,7 @@ public partial class MainFile : Node
         RemiliaModSettingsStore.Register();
         RemiliaBloodPool.Register();
         RemiliaCard.RegisterLifecycleHooks();
+        RemiliaCombatVisuals.Register();
 
         var patcher = RitsuLibFramework.CreatePatcher(ModId, "main");
         RitsuLibFramework.ApplyRequiredPatcher(patcher, static () =>

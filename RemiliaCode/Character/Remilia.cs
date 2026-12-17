@@ -9,7 +9,6 @@ using Remilia.RemiliaCode.Relics;
 using Remilia.RemiliaCode.Settings;
 using STS2RitsuLib.Interop.AutoRegistration;
 using STS2RitsuLib.Scaffolding.Characters;
-using STS2RitsuLib.Scaffolding.Visuals.StateMachine;
 
 namespace Remilia.RemiliaCode.Character;
 
@@ -80,6 +79,7 @@ public class Remilia : ModCharacterTemplate<RemiliaCardPool, RemiliaRelicPool, R
     public override string? CustomArmScissorsTexturePath => "multiplayer_hand_remilia_scissors.png".CharacterUiPath();
 
     // 动态立绘模式绑定战斗 Spine 动画状态；静态立绘模式回退原版非 Spine 处理。
+    // 死亡采用 die -> die_loop 持续倒地循环，不再回到站立姿势；并补齐 Revive 起身分支。
     protected override CreatureAnimator? SetupCustomCreatureAnimator(MegaSprite controller)
     {
         if (RemiliaModSettingsStore.UseStaticInGameArt)
@@ -87,13 +87,29 @@ public class Remilia : ModCharacterTemplate<RemiliaCardPool, RemiliaRelicPool, R
             return null;
         }
 
-        return ModAnimStateMachines.Standard(
-            controller,
-            idleName: "101_Neutral",
-            deadName: "104_Down",
-            hitName: "110_Damage",
-            attackName: "120_Attack",
-            castName: "201_Skill",
-            relaxedName: "305_Victory");
+        var idle = new AnimState("101_Neutral", isLooping: true);
+        var die = new AnimState("die", isLooping: false);
+        var dieLoop = new AnimState("die_loop", isLooping: true);
+        die.NextState = dieLoop;
+
+        var revive = new AnimState("revive", isLooping: false) { NextState = idle };
+        die.AddBranch("Revive", revive);
+        dieLoop.AddBranch("Revive", revive);
+
+        var hit = new AnimState("110_Damage", isLooping: false) { NextState = idle };
+        var attack = new AnimState("120_Attack", isLooping: false) { NextState = idle };
+        var cast = new AnimState("201_Skill", isLooping: false) { NextState = idle };
+        var relaxed = new AnimState("305_Victory", isLooping: true);
+        relaxed.AddBranch("Idle", idle);
+
+        var animator = new CreatureAnimator(idle, controller);
+        animator.AddAnyState("Idle", idle);
+        animator.AddAnyState("Dead", die);
+        animator.AddAnyState("Hit", hit);
+        animator.AddAnyState("Attack", attack);
+        animator.AddAnyState("Cast", cast);
+        animator.AddAnyState("Relaxed", relaxed);
+        animator.AddAnyState("Revive", revive);
+        return animator;
     }
 }
