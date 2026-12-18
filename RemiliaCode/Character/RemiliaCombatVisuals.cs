@@ -4,6 +4,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using Remilia.RemiliaCode.Audio;
 using Remilia.RemiliaCode.Settings;
 
 namespace Remilia.RemiliaCode.Character;
@@ -132,6 +133,7 @@ public static class RemiliaCombatVisuals
         private bool _isDead;
         private bool _isRelaxed;
         private bool _inTempExpression;
+        private bool _wasLowHp;
         private string _currentExpression = ExprNeutral;
         private bool _detached;
 
@@ -205,6 +207,7 @@ public static class RemiliaCombatVisuals
                     _inTempExpression = false;
                     StopTimers();
                     ApplyExpression(ExprSad, force: true);
+                    RemiliaVoicePlayer.PlayDefeat();
                     break;
 
                 case "Revive":
@@ -213,6 +216,7 @@ public static class RemiliaCombatVisuals
                     _inTempExpression = false;
                     SyncIdleExpression(force: true);
                     ScheduleBlink();
+                    RemiliaVoicePlayer.PlayRevive();
                     break;
 
                 case "Relaxed":
@@ -222,24 +226,29 @@ public static class RemiliaCombatVisuals
                     _inTempExpression = false;
                     StopTimers();
                     ApplyExpression(ExprSmile, force: true);
+                    RemiliaVoicePlayer.PlayVictory();
                     break;
 
                 case "Hit":
                     if (_isDead || !_entity.IsAlive)
                         return;
                     PlayTemporaryExpression(ExprSurprised, 0.65);
+                    if (_wasLowHp || !IsLowHp())
+                        RemiliaVoicePlayer.PlayHit();
                     break;
 
                 case "Attack":
                     if (_isDead || !_entity.IsAlive)
                         return;
                     PlayTemporaryExpression(ExprAngry, 1.00);
+                    RemiliaVoicePlayer.PlayAttack();
                     break;
 
                 case "Cast":
                     if (_isDead || !_entity.IsAlive)
                         return;
                     PlayTemporaryExpression(ExprAngry, 1.20);
+                    RemiliaVoicePlayer.PlayCast();
                     break;
 
                 case "Idle":
@@ -278,8 +287,10 @@ public static class RemiliaCombatVisuals
                 return;
             }
 
+            _wasLowHp = IsLowHp();
             SyncIdleExpression(force: true);
             ScheduleBlink();
+            RemiliaVoicePlayer.PlayCombatStart();
         }
 
         private void OnHpOrMaxHpChanged(int _, int __)
@@ -293,18 +304,24 @@ public static class RemiliaCombatVisuals
                 _inTempExpression = false;
             }
 
+            var nowLowHp = IsLowHp();
+            if (nowLowHp && !_wasLowHp)
+            {
+                RemiliaVoicePlayer.PlayLowHp();
+            }
+            _wasLowHp = nowLowHp;
+
             if (!_inTempExpression && !_isRelaxed)
             {
                 SyncIdleExpression(force: false);
             }
         }
 
-        private string ResolveIdleExpression()
-        {
-            // 低血量（<=35%）切换为严肃怒目表情，其余保持默认微笑/自信表情。
-            var isLowHp = _entity.MaxHp > 0 && _entity.CurrentHp * 100 <= _entity.MaxHp * 35;
-            return isLowHp ? ExprAngry : ExprNeutral;
-        }
+        private bool IsLowHp() =>
+            _entity.MaxHp > 0 && _entity.CurrentHp * 100 <= _entity.MaxHp * 35;
+
+        private string ResolveIdleExpression() =>
+            IsLowHp() ? ExprAngry : ExprNeutral;
 
         private void SyncIdleExpression(bool force)
         {

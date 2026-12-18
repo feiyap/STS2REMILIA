@@ -1,3 +1,4 @@
+using Godot;
 using MegaCrit.Sts2.Core.Localization;
 using STS2RitsuLib;
 using STS2RitsuLib.Settings;
@@ -20,6 +21,12 @@ public sealed class RemiliaModSettings
 
     /// <summary>选人界面立绘风格（选人背景大图与选人小图）。</summary>
     public RemiliaArtStyle CharacterSelectArtStyle { get; set; } = RemiliaArtStyle.Dynamic;
+
+    /// <summary>是否启用蕾米莉亚角色语音（选人界面与战斗内）。</summary>
+    public bool VoiceEnabled { get; set; } = true;
+
+    /// <summary>角色语音音量百分比（0~100）。</summary>
+    public int VoiceVolumePercent { get; set; } = 85;
 }
 
 /// <summary>蕾米莉亚模组选项的存档与 RitsuLib 设置页注册。</summary>
@@ -76,12 +83,90 @@ public static class RemiliaModSettingsStore
                         "Switches the character select background and portrait icon. Re-enter character select to apply.",
                         "キャラ選択画面の背景とアイコンを切り替えます。選択画面に入り直すと反映されます。",
                         "캐릭터 선택 화면의 배경과 아이콘을 전환합니다. 선택 화면에 다시 진입하면 적용됩니다."),
-                    ModSettingsChoicePresentation.Dropdown)));
+                    ModSettingsChoicePresentation.Dropdown))
+            .AddSection("voice", section => section
+                .WithTitle(Localized("角色语音", "Character Voices", "キャラクターボイス", "캐릭터 보이스"))
+                .AddToggle(
+                    "voice_enabled",
+                    Localized("启用角色语音", "Enable Character Voices", "キャラクターボイスを有効化", "캐릭터 보이스 활성화"),
+                    new ModSettingsValueBinding<RemiliaModSettings, bool>(
+                        MainFile.ModId,
+                        Key,
+                        SaveScope.Global,
+                        settings => settings.VoiceEnabled,
+                        (settings, value) =>
+                        {
+                            settings.VoiceEnabled = value;
+                            SyncVoiceSettings(value, settings.VoiceVolumePercent);
+                        }),
+                    Localized(
+                        "开启或关闭蕾米莉亚在选人界面与战斗中的角色语音。",
+                        "Toggles Remilia's voice lines in character select and combat.",
+                        "キャラ選択画面および戦闘中のレミリアのボイスを切り替えます。",
+                        "캐릭터 선택 화면과 전투 중 레밀리아의 음성을 켜거나 끕니다."))
+                .AddIntSlider(
+                    "voice_volume",
+                    Localized("角色语音音量", "Voice Volume", "ボイス音量", "보이스 볼륨"),
+                    new ModSettingsValueBinding<RemiliaModSettings, int>(
+                        MainFile.ModId,
+                        Key,
+                        SaveScope.Global,
+                        settings => Math.Clamp(settings.VoiceVolumePercent, 0, 100),
+                        (settings, value) =>
+                        {
+                            var clamped = Math.Clamp(value, 0, 100);
+                            settings.VoiceVolumePercent = clamped;
+                            SyncVoiceSettings(settings.VoiceEnabled, clamped);
+                        }),
+                    minValue: 0,
+                    maxValue: 100,
+                    step: 5,
+                    valueFormatter: v => $"{v}%",
+                    description: Localized(
+                        "调整蕾米莉亚角色语音播放音量（联动游戏音效总线）。",
+                        "Adjusts Remilia's voice volume (routed through the game SFX bus).",
+                        "レミリアのボイス音量を調整します。",
+                        "레밀리아 보이스의 음량을 조절합니다."))));
+
+        SyncVoiceSettings();
     }
 
     public static bool UseStaticInGameArt => GetSettings().InGameArtStyle == RemiliaArtStyle.Static;
 
     public static bool UseStaticCharacterSelectArt => GetSettings().CharacterSelectArtStyle == RemiliaArtStyle.Static;
+
+    public static bool VoiceEnabled => GetSettings().VoiceEnabled;
+
+    public static int VoiceVolumePercent => Math.Clamp(GetSettings().VoiceVolumePercent, 0, 100);
+
+    public static float VoiceVolumeDb
+    {
+        get
+        {
+            var pct = VoiceVolumePercent;
+            return pct <= 0 ? -80f : Mathf.LinearToDb(pct / 100f);
+        }
+    }
+
+    public static void SyncVoiceSettings()
+    {
+        var s = GetSettings();
+        SyncVoiceSettings(s.VoiceEnabled, Math.Clamp(s.VoiceVolumePercent, 0, 100));
+    }
+
+    private static void SyncVoiceSettings(bool enabled, int volumePercent)
+    {
+        try
+        {
+            var db = volumePercent <= 0 ? -80f : Mathf.LinearToDb(volumePercent / 100f);
+            ProjectSettings.SetSetting("remilia/voice_enabled", enabled);
+            ProjectSettings.SetSetting("remilia/voice_volume_db", db);
+        }
+        catch
+        {
+            // 非 Godot 运行环境下忽略。
+        }
+    }
 
     private static RemiliaModSettings GetSettings()
     {
